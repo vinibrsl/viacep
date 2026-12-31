@@ -24,20 +24,24 @@ gem "viacep"
 require 'viacep'
 
 # with unformatted zipcodes... =)
-ViaCep::Address.new('80210130')
+ViaCep.find('80210130')
 => #<ViaCep::Address:0x00007fe52a8a0568 @cep="80210-130", @address="Rua José Ananias Mauad", @neighborhood="Jardim Botânico", @city="Curitiba", @state="PR", @ibge="4106902", @gia="">
 
 # with formatted zipcodes... =)
-ViaCep::Address.new('13035-680')
+ViaCep.find('13035-680')
 => #<ViaCep::Address:0x00007fe52a99e730 @cep="13035-680", @address="Avenida João Jorge", @neighborhood="Vila Industrial", @city="Campinas", @state="SP", @ibge="3509502", @gia="2446">
 
 # or even an nonexistent zipcode... =(
-ViaCep::Address.new('12345678')
+ViaCep.find('12345678')
 => exception thrown: ViaCep::ApiRequestError
 
 # and specifying a timeout in seconds... =)
-ViaCep::Address.new('80210130', timeout: 0.2)
+ViaCep.find('80210130', timeout: 0.2)
 => exception thrown: Timeout::Error (execution expired)
+
+# or search by state, city, and street when you don't know the CEP
+ViaCep.find_by_address(state: 'SP', city: 'São Paulo', street: 'Praça da Sé')
+=> [#<ViaCep::Address ...>, ...]
 ```
 
 ## Docs

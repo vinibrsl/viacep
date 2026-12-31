@@ -5,7 +5,7 @@ require 'timeout'
 require_relative 'exceptions'
 
 module ViaCep
-  class Service
+  class Service # :nodoc: all
     BASE_URL = 'https://viacep.com.br/ws'.freeze
 
     #
@@ -28,22 +28,46 @@ module ViaCep
     # @return [Hash]
     #
     def self.fetch(cep, timeout)
+      response = get_json("#{BASE_URL}/#{cep}/json", timeout)
+
+      if response['erro']
+        raise ApiRequestError, "The server responded with HTTP 200 could not process the request"
+      end
+
+      response
+    end
+
+    def self.find_by_address(state:, city:, street:, timeout: nil)
+      unless state.is_a?(String) && state.match?(/\A[A-Za-z]{2}\z/)
+        raise ArgumentError, 'State must be a two-letter UF code'
+      end
+
+      unless city.is_a?(String) && city.length >= 3
+        raise ArgumentError, 'City must have at least 3 characters'
+      end
+
+      unless street.is_a?(String) && street.length >= 3
+        raise ArgumentError, 'Street must have at least 3 characters'
+      end
+
+      path = [state.upcase, city, street].map do |segment|
+        URI.encode_www_form_component(segment).gsub('+', '%20')
+      end.join('/')
+
+      get_json("#{BASE_URL}/#{path}/json/", timeout)
+    end
+
+    def self.get_json(url, timeout)
       Timeout.timeout(timeout) do
-        uri = URI("#{BASE_URL}/#{cep}/json")
-        request = Net::HTTP.get_response(uri)
+        response = Net::HTTP.get_response(URI(url))
 
-        if request.code == '200'
-          response = JSON.parse(request.body)
-
-          if response["erro"]
-            raise ApiRequestError, "The server responded with HTTP 200 could not process the request"
-          end
-
-          response
-        else
-          raise ApiRequestError, "The server responded with HTTP #{request.code}"
+        unless response.code == '200'
+          raise ApiRequestError, "The server responded with HTTP #{response.code}"
         end
+
+        JSON.parse(response.body)
       end
     end
+    private_class_method :get_json
   end
 end
