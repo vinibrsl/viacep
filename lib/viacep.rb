@@ -14,9 +14,10 @@ module ViaCep
   # @option options [Numeric, nil] :timeout (nil) Deadline in seconds for the
   #   HTTP request and JSON parsing. If omitted, the HTTP client's defaults apply.
   # @return [Address] The matching address.
-  # @raise [ArgumentError] If the CEP is nil or does not contain exactly eight digits.
-  # @raise [ApiRequestError] If the CEP does not exist or ViaCEP returns a non-200 response.
-  # @raise [Timeout::Error] If the lookup times out.
+  # @raise [ArgumentError] If the CEP is nil or does not contain exactly eight digits, or the timeout is not a positive, finite number.
+  # @raise [NotFoundError] If the CEP does not exist.
+  # @raise [HttpError, ConnectionError, InvalidResponseError] If the service fails.
+  # @raise [RequestTimeoutError] If the lookup times out.
   def self.find(cep, options = {})
     Address.new(cep, options)
   end
@@ -29,9 +30,9 @@ module ViaCep
   # @param timeout [Numeric, nil] Deadline in seconds for the HTTP request and
   #   JSON parsing. If omitted, the HTTP client's defaults apply.
   # @return [Array<Address>] Up to 50 matches, or an empty array if none match.
-  # @raise [ArgumentError] If a search field is invalid.
-  # @raise [ApiRequestError] If ViaCEP returns a non-200 response.
-  # @raise [Timeout::Error] If the search times out.
+  # @raise [ArgumentError] If a search field is invalid or the timeout is not a positive, finite number.
+  # @raise [HttpError, ConnectionError, InvalidResponseError] If the service fails.
+  # @raise [RequestTimeoutError] If the search times out.
   def self.find_by_address(state:, city:, street:, timeout: nil)
     Service.find_by_address(state: state, city: city, street: street, timeout: timeout).map do |response|
       Address.from_response(response)

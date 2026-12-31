@@ -22,22 +22,22 @@ module ViaCep
     # @param [String] cep The CEP to be fetched.
     # @option options [Integer] :timeout The timeout in seconds to the request.
     #
-    # @raise [ArgumentError] This is raised when CEP is nil.
-    # @raise [ArgumentError] This is raised when CEP format is invalid.
-    # @raise [ViaCep::ApiRequestError] This is raised when the external API is down or the CEP does not exist.
-    # @raise [Timeout::Error] This is raised when the timeout argument is specified and the request timed out.
+    # @raise [ArgumentError] If the CEP is nil, has the wrong number of digits, or the timeout is not positive and finite.
+    # @raise [NotFoundError] If the CEP does not exist.
+    # @raise [ApiRequestError] If the service or its response fails.
+    # @raise [RequestTimeoutError] If the request times out.
     #
     # @return [ViaCep::Address]
     #
     def initialize(cep, options = {})
       if cep.nil?
-        raise ArgumentError, 'CEP cannot be nil'
+        raise ArgumentError, 'CEP cannot be nil; provide an eight-digit CEP'
       end
 
       cep = cep.to_s.delete('^0-9')
 
       if cep.length != 8
-        raise ArgumentError, 'CEP must have 8 digits'
+        raise ArgumentError, 'CEP must have 8 digits (for example, 01001000 or 01001-000)'
       end
 
       response = options[:response] || Service.fetch(cep, options[:timeout])
