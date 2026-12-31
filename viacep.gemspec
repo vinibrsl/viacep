@@ -14,6 +14,6 @@ Gem::Specification.new do |s|
   s.require_paths = ['lib']
   s.files         = `git ls-files | grep -Ev '^(test|doc|examples|.yardoc|.github)'`.split("\n")
 
-  s.add_development_dependency 'rspec',   '~> 3.13'
+  s.add_development_dependency 'minitest', '>= 5.0'
   s.add_development_dependency 'webmock', '~> 3.25'
 end
