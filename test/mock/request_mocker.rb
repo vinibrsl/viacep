@@ -1,4 +1,4 @@
-require 'webmock/rspec'
+require 'webmock'
 
 module ViaCep
   module Test
