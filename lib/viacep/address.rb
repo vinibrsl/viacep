@@ -4,6 +4,10 @@ module ViaCep
   class Address
     attr_reader :cep, :address, :neighborhood, :city, :state, :ibge, :gia
 
+    def self.from_response(response) # :nodoc:
+      new(response.fetch('cep'), response: response)
+    end
+
     #
     # Initializes an instance of ViaCep::Address and fetches the CEP using the external API.
     #
@@ -36,13 +40,13 @@ module ViaCep
         raise ArgumentError, 'CEP must have 8 digits'
       end
 
-      response = Service.fetch cep, options[:timeout]
+      response = options[:response] || Service.fetch(cep, options[:timeout])
       fill_from response
     end
 
     private
 
-    def fill_from(response)
+    def fill_from(response) # :nodoc:
       @cep          = response['cep']
       @address      = response['logradouro']
       @neighborhood = response['bairro']
