@@ -33,16 +33,20 @@ ViaCep.find('13035-680')
 
 # or even an nonexistent zipcode... =(
 ViaCep.find('12345678')
-=> exception thrown: ViaCep::ApiRequestError
+=> exception thrown: ViaCep::NotFoundError
 
 # and specifying a timeout in seconds... =)
 ViaCep.find('80210130', timeout: 0.2)
-=> exception thrown: Timeout::Error (execution expired)
+=> exception thrown: ViaCep::RequestTimeoutError
 
 # or search by state, city, and street when you don't know the CEP
 ViaCep.find_by_address(state: 'SP', city: 'São Paulo', street: 'Praça da Sé')
 => [#<ViaCep::Address ...>, ...]
 ```
+
+## Errors
+
+Invalid input raises `ArgumentError`. A missing CEP raises `ViaCep::NotFoundError`. Other service failures raise `ViaCep::ApiRequestError`; `ViaCep::HttpError` exposes `http_status`. Request timeouts raise `ViaCep::RequestTimeoutError`, a `Timeout::Error`.
 
 ## Docs
 The documentation is available on [RubyDoc](https://www.rubydoc.info/gems/viacep). Starting on [`ViaCep::Address`](https://www.rubydoc.info/gems/viacep/ViaCep/Address) might be a good start.
