@@ -3,7 +3,7 @@ require File.expand_path('../lib/viacep', __FILE__)
 Gem::Specification.new do |s|
   s.name          = 'viacep'
   s.version       = ViaCep::VERSION
-  s.date          = '2018-05-02'
+  s.date          = '2027-01-01'
   s.summary       = 'Zero-dependency zipcode/CEP lookup gem for Brazilian addresses'
   s.description   = 'Zero-dependency zipcode/CEP lookup gem for Brazilian addresses'
   s.authors       = ['Vinicius Brasil (@vinibrsl)']

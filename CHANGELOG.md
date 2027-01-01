@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [2.1.0] - 2027-01-01
 ### Added
 - `ViaCep.find(cep)` looks up one address by CEP without changing the existing `ViaCep::Address.new` API.
 - `ViaCep.find_by_address(state:, city:, street:)` returns matching addresses. Both lookup methods accept an optional `timeout:` in seconds.
