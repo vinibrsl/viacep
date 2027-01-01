@@ -63,7 +63,7 @@ A CEP must contain eight digits. Address searches require a two-letter state cod
 
 ## Documentation
 
-See the [API documentation on RubyDoc](https://www.rubydoc.info/gems/viacep), including [`ViaCep::Address`](https://www.rubydoc.info/gems/viacep/ViaCep/Address).
+See the [API documentation on RubyDoc](https://www.rubydoc.info/gems/viacep), including [`ViaCep::Address`](https://www.rubydoc.info/gems/viacep/ViaCep/Address). RBS signatures for the public API are included in `sig/`.
 
 ## Contributing
 
