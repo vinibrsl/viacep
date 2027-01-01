@@ -1,5 +1,5 @@
 module ViaCep
-  VERSION = "2.0.3".freeze
+  VERSION = "2.1.0".freeze
 
   require_relative "viacep/address"
   require_relative "viacep/exceptions"

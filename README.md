@@ -1,61 +1,70 @@
-<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/BRA_orthographic.svg/270px-BRA_orthographic.svg.png" align="right" />
+# viacep
 
-# viacep ![Tests](https://github.com/vnbrs/viacep/workflows/Tests/badge.svg) [![GitHub license](https://img.shields.io/github/license/vnbrs/burocracia.cr.svg)](https://github.com/vnbrs/burocracia.cr/blob/master/LICENSE)
-> Dependency-less zipcode lookup gem for Brazilian addresses with an easy-to-use API and useful features such as timeout.
+A Ruby gem for looking up Brazilian addresses through [ViaCEP](https://viacep.com.br/). It has no runtime dependencies and supports CEP lookup, address search, and optional request timeouts.
 
-## Installing
+## Installation
 
-You can easily install viacep through [RubyGems](https://rubygems.org/gems/viacep/):
+Add the gem to your Gemfile:
 
-```shell
-gem install viacep
-=> Rock on! 🚀
-```
-
-or add the following to your Gemfile:
-
-```shell
+```ruby
 gem "viacep"
 ```
+
+Then run `bundle install`. Or install it directly with `gem install viacep`.
 
 ## Usage
 
 ```ruby
-require 'viacep'
+require "viacep"
 
-# with unformatted zipcodes... =)
-ViaCep.find('80210130')
-=> #<ViaCep::Address:0x00007fe52a8a0568 @cep="80210-130", @address="Rua José Ananias Mauad", @neighborhood="Jardim Botânico", @city="Curitiba", @state="PR", @ibge="4106902", @gia="">
+# Look up a CEP, with or without the hyphen.
+address = ViaCep.find("13035680")
+address.cep          # => "13035-680"
+address.address      # => "Avenida João Jorge"
+address.neighborhood # => "Vila Industrial"
+address.city         # => "Campinas"
+address.state        # => "SP"
 
-# with formatted zipcodes... =)
-ViaCep.find('13035-680')
-=> #<ViaCep::Address:0x00007fe52a99e730 @cep="13035-680", @address="Avenida João Jorge", @neighborhood="Vila Industrial", @city="Campinas", @state="SP", @ibge="3509502", @gia="2446">
+ViaCep.find("13035-680") # => a ViaCep::Address
 
-# or even an nonexistent zipcode... =(
-ViaCep.find('12345678')
-=> exception thrown: ViaCep::NotFoundError
+# Set a timeout in seconds when you need one.
+ViaCep.find("13035-680", timeout: 0.5)
 
-# and specifying a timeout in seconds... =)
-ViaCep.find('80210130', timeout: 0.2)
-=> exception thrown: ViaCep::RequestTimeoutError
+# No CEP? Search by state, city, and street instead.
+matches = ViaCep.find_by_address(state: "SP", city: "São Paulo", street: "Praça da Sé")
+matches.first.address # => "Praça da Sé"
 
-# or search by state, city, and street when you don't know the CEP
-ViaCep.find_by_address(state: 'SP', city: 'São Paulo', street: 'Praça da Sé')
-=> [#<ViaCep::Address ...>, ...]
+# Handle a missing CEP, timeout, or service failure.
+begin
+  ViaCep.find("00000000", timeout: 0.5)
+rescue ViaCep::NotFoundError
+  puts "CEP not found"
+rescue ViaCep::RequestTimeoutError
+  puts "Lookup timed out"
+rescue ViaCep::HttpError => error
+  warn "ViaCEP returned HTTP #{error.http_status}"
+rescue ViaCep::ApiRequestError => error
+  warn "ViaCEP request failed: #{error.message}"
+end
 ```
 
-## Errors
+`ViaCep.find_by_address` returns up to 50 `ViaCep::Address` objects, or an empty array when nothing matches. It also accepts `timeout:`. You can use `ViaCep::Address.new("13035-680")` for CEP lookup, too.
 
-Invalid input raises `ArgumentError`. A missing CEP raises `ViaCep::NotFoundError`. Other service failures raise `ViaCep::ApiRequestError`; `ViaCep::HttpError` exposes `http_status`. Request timeouts raise `ViaCep::RequestTimeoutError`, a `Timeout::Error`.
+A CEP must contain eight digits. Address searches require a two-letter state code and city and street names of at least three characters. The optional `timeout:` is a positive number of seconds; without it, the HTTP client's defaults apply.
 
-## Docs
-The documentation is available on [RubyDoc](https://www.rubydoc.info/gems/viacep). Starting on [`ViaCep::Address`](https://www.rubydoc.info/gems/viacep/ViaCep/Address) might be a good start.
+## Documentation
+
+See the [API documentation on RubyDoc](https://www.rubydoc.info/gems/viacep), including [`ViaCep::Address`](https://www.rubydoc.info/gems/viacep/ViaCep/Address).
 
 ## Contributing
 
-1. Create a fork (https://github.com/vnbrs/viacep/fork)
-2. Create a branch (git checkout -b my-new-feature)
-3. Make a commit  (git commit -am 'Add some feature')
-4. Push your code (git push origin my-new-feature)
-5. Create a Pull Request
-6. Thanks! 🤙🏼
+Fork the repository, create a branch, and open a pull request. Run the tests before submitting:
+
+```sh
+bundle install
+make test
+```
+
+## License
+
+[MIT](LICENSE)
