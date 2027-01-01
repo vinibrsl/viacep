@@ -33,3 +33,17 @@ jobs:
 
     - name: Run tests
       run: make test
+
+  signatures:
+    name: RBS signatures
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v6
+    - uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.4'
+
+    - name: Validate signatures
+      run: |
+        gem install rbs --no-document
+        rbs -r timeout -I sig validate

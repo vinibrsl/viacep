@@ -4,11 +4,15 @@ require 'json'
 module ViaCepMock
   ADDRESS = JSON.generate(
     'cep' => '13035-680', 'logradouro' => 'Avenida João Jorge',
-    'bairro' => 'Vila Industrial', 'localidade' => 'Campinas', 'uf' => 'SP'
+    'complemento' => 'lado par', 'unidade' => '', 'bairro' => 'Vila Industrial',
+    'localidade' => 'Campinas', 'uf' => 'SP', 'estado' => 'São Paulo',
+    'regiao' => 'Sudeste', 'ddd' => '19', 'siafi' => '6291', 'future_field' => 'available'
   ).freeze
 
   SEARCH = JSON.generate([
-    { 'cep' => '01001-000', 'logradouro' => 'Praça da Sé', 'localidade' => 'São Paulo', 'uf' => 'SP' },
+    { 'cep' => '01001-000', 'logradouro' => 'Praça da Sé', 'complemento' => 'lado ímpar',
+      'unidade' => '', 'localidade' => 'São Paulo', 'uf' => 'SP', 'estado' => 'São Paulo',
+      'regiao' => 'Sudeste', 'ddd' => '11', 'siafi' => '7107' },
     { 'cep' => '01001-001', 'logradouro' => 'Praça da Sé', 'localidade' => 'São Paulo', 'uf' => 'SP' }
   ]).freeze
 
