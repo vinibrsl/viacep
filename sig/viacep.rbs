@@ -1,0 +1,48 @@
+module ViaCep
+  VERSION: String
+
+  def self.find: (String cep, ?{ ?timeout: Numeric? } options) -> Address
+  def self.find_by_address: (state: String, city: String, street: String, ?timeout: Numeric?) -> Array[Address]
+
+  class Address
+    def initialize: (String cep, ?{ ?timeout: Numeric? } options) -> void
+
+    attr_reader cep: String
+    attr_reader address: String?
+    attr_reader complement: String?
+    attr_reader unit: String?
+    attr_reader neighborhood: String?
+    attr_reader city: String?
+    attr_reader state: String?
+    attr_reader state_name: String?
+    attr_reader region: String?
+    attr_reader ibge: String?
+    attr_reader gia: String?
+    attr_reader ddd: String?
+    attr_reader siafi: String?
+    attr_reader raw_response: Hash[String, untyped]
+  end
+
+  class Error < StandardError
+  end
+
+  class ApiRequestError < Error
+  end
+
+  class NotFoundError < ApiRequestError
+  end
+
+  class ConnectionError < ApiRequestError
+  end
+
+  class InvalidResponseError < ApiRequestError
+  end
+
+  class HttpError < ApiRequestError
+    def initialize: (Integer status, String message) -> void
+    attr_reader http_status: Integer
+  end
+
+  class RequestTimeoutError < Timeout::Error
+  end
+end
