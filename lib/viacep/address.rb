@@ -2,7 +2,7 @@ require_relative 'service'
 
 module ViaCep
   class Address
-    attr_reader :cep, :address, :neighborhood, :city, :state, :ibge, :gia
+    attr_reader :cep, :address, :complement, :unit, :neighborhood, :city, :state, :state_name, :region, :ibge, :gia, :ddd, :siafi, :raw_response
 
     def self.from_response(response) # :nodoc:
       new(response.fetch('cep'), response: response)
@@ -47,13 +47,21 @@ module ViaCep
     private
 
     def fill_from(response) # :nodoc:
+      @raw_response = response.transform_values { |value| value.is_a?(String) ? value.dup.freeze : value }.freeze
+      response = @raw_response
       @cep          = response['cep']
       @address      = response['logradouro']
+      @complement   = response['complemento']
+      @unit         = response['unidade']
       @neighborhood = response['bairro']
       @city         = response['localidade']
       @state        = response['uf']
+      @state_name   = response['estado']
+      @region       = response['regiao']
       @ibge         = response['ibge']
       @gia          = response['gia']
+      @ddd          = response['ddd']
+      @siafi        = response['siafi']
     end
   end
 end
